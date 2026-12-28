@@ -1,0 +1,49 @@
+items:
+  default:reed:
+    data:
+      item_name: <!i><lang:item.default.reed>
+    texture: minecraft:item/custom/reed
+    behavior:
+      type: liquid_collision_block_item
+      block:
+        settings:
+          template:
+            - default:hardness/none
+            - default:sound/grass
+          overrides:
+            push_reaction: popped
+            map_color: 60
+        behavior:
+          type: on_liquid_block
+          liquid_type: water
+          positions:
+            - 0,-1,0
+        loot:
+          template: default:loot_table/self
+        state:
+          auto_state: sugar_cane
+          models:
+            - path: minecraft:block/custom/reed
+              weight: 2
+            - path: minecraft:block/custom/reed
+              weight: 1
+              offset: [4, -4, 0]
+            - path: minecraft:block/custom/reed
+              weight: 1
+              offset: [-4, -2, 0]
+            - path: minecraft:block/custom/reed
+              weight: 1
+              offset: [0, -4, 4]
+            - path: minecraft:block/custom/reed
+              weight: 1
+              offset: [0, -2, 4]
+recipes:
+  default:paper_from_reed:
+    type: shaped
+    pattern:
+      - AAA
+    ingredients:
+      A: default:reed
+    result:
+      id: minecraft:paper
+      count: 3

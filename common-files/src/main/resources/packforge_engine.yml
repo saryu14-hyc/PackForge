@@ -1,0 +1,48 @@
+# =====================================================================
+# PackForge - Paper-Native Custom Item, Recipe, Visibility & Bedrock
+# =====================================================================
+
+bedrock-legacy:
+  # Automatically exports Geyser v2 custom_mappings/packforge_items.json + PackForge-Bedrock-Custom.mcpack on MC < 1.21.4
+  enabled: true
+  auto-export-on-merge: true
+  pack-name: "PackForge Bedrock Custom"
+  pack-description: "PackForge Auto-Generated Bedrock Custom Items"
+  output-dir: "bedrock"
+  geyser-mappings-mirror: ""
+  geyser-packs-mirror: ""
+
+entity-visibility:
+  # Paper Player.hideEntity/showEntity culling for Display, ArmorStand & Interaction props
+  enabled: true
+  check-interval-ticks: 10
+  view-distance: 48
+
+items:
+  # Conditional display & interactive actions evaluated on Paper events (PlaceholderAPI & Vault supported)
+  # Example:
+  # rules:
+  #   "packforge:police_badge":
+  #     actions:
+  #       cooldown-ms: 1000
+  #       right-click:
+  #         - "[player] menu"
+  #     conditions:
+  #       - id: "on_duty"
+  #         check: "has_perm:packforge.police"
+  #         name: "<aqua><b>Police Badge</b></aqua>"
+  #         lore:
+  #           - "<gray>Officer: %player_name%</gray>"
+  rules: {}
+
+recipes:
+  # Custom recipe conditional gating, visual preview, and post-craft actions
+  # Example:
+  # rules:
+  #   "craftengine:custom_blade":
+  #     condition: "has_perm:packforge.craft.blade"
+  #     deny-message: "<red>Missing permission to craft this item!</red>"
+  #     preview-name: "<yellow>Blueprint (Requires Permission)</yellow>"
+  #     post-craft:
+  #       - "[message] <green>Crafted custom item.</green>"
+  rules: {}

@@ -1,0 +1,51 @@
+package net.momirealms.craftengine.bukkit.plugin.injector;
+
+import net.bytebuddy.ByteBuddy;
+import net.bytebuddy.ClassFileVersion;
+import net.bytebuddy.implementation.FixedValue;
+import net.bytebuddy.matcher.ElementMatchers;
+import net.momirealms.craftengine.core.util.VersionHelper;
+import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
+
+public final class StatePredicateGenerator {
+    private static Object alwaysTrue;
+    private static Object alwaysFalse;
+
+    private StatePredicateGenerator() {
+    }
+
+    public static void init() {
+        ByteBuddy byteBuddy = new ByteBuddy(ClassFileVersion.JAVA_V21);
+        String packageName = StatePredicateGenerator.class.getPackageName();
+        alwaysTrue = generate(byteBuddy, packageName + ".CraftEngineAlwaysTrueStatePredicate", true);
+        alwaysFalse = generate(byteBuddy, packageName + ".CraftEngineAlwaysFalseStatePredicate", false);
+    }
+
+    private static Object generate(ByteBuddy byteBuddy, String generatedClassName, boolean trueOrFalse) {
+        try {
+            return byteBuddy
+                    .subclass(Object.class)
+                    .name(generatedClassName)
+                    .implement(VersionHelper.isOrAbove26_3
+                            ? new Class<?>[]{BlockBehaviourProxy.StatePredicateProxy.CLASS, BlockBehaviourProxy.StateArgumentPredicateProxy.CLASS}
+                            : new Class<?>[]{BlockBehaviourProxy.StatePredicateProxy.CLASS})
+                    .method(ElementMatchers.named("test"))
+                    .intercept(FixedValue.value(trueOrFalse))
+                    .make()
+                    .load(StatePredicateGenerator.class.getClassLoader())
+                    .getLoaded()
+                    .getDeclaredConstructor()
+                    .newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to generate " + generatedClassName, e);
+        }
+    }
+
+    public static Object alwaysTrue() {
+        return alwaysTrue;
+    }
+
+    public static Object alwaysFalse() {
+        return alwaysFalse;
+    }
+}

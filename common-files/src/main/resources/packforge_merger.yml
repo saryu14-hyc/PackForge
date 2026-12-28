@@ -1,0 +1,63 @@
+# =====================================================================
+# PackForge - Multi-Layer Resource Pack Merger & Optimizer
+# =====================================================================
+enabled: true
+
+pack:
+  format: 22
+  supported-formats: [15, 84]
+  description: "PackForge Merged Resource Pack"
+  external-sources: []
+  # Auto-detect CraftEngine generated pack + ModelEngine / BetterHUD / MythicCrucible / QualityArmory / MTVehicles
+  auto-detect-plugins: true
+  priority-order: []
+  exclude-globs:
+    - "**/*.bbmodel"
+    - "**/*.psd"
+    - "**/*.md"
+    - "**/*.db"
+    - "**/*.ini"
+    - "**/.DS_Store"
+    - "**/Thumbs.db"
+    - "**/__MACOSX/**"
+    - "**/*.zip"
+    - "**/*.gz"
+
+merge:
+  additive-assets: true
+  item-models: true
+  generate-modern-items: true
+  auto-atlas-directories: true
+  warn-conflicts: true
+  audit-missing-textures: true
+
+optimize:
+  minify-json: true
+  strip-json-comments: true
+  optimize-png: true
+  skip-font-resize: true
+  max-texture-size: 128
+  max-animated-frame-width: 64
+  zip-compression-level: 9
+
+output:
+  zip-path: "output/packforge-merged.zip"
+  write-sha1: true
+  mirror-export-dir: ""
+  self-host:
+    enabled: false
+    bind-host: "0.0.0.0"
+    port: 8085
+    public-url: "http://127.0.0.1:8085/pack.zip"
+
+dispatch:
+  send-on-join: false
+  public-url: ""
+  delay-ticks: 10
+  required: false
+  clear-previous-packs: false
+  kick-on-decline: false
+  kick-message: "<red>Resource pack is required to play on this server.</red>"
+  prompt: "<gold>Downloading server resource pack...</gold>"
+  skip-bedrock: true
+  excluded-versions: []
