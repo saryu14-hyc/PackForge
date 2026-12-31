@@ -10,11 +10,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 
 /**
  * Coordinates embedded pack merging, HTTP self-hosting, and resource-pack dispatch inside PackForge.
@@ -166,6 +168,11 @@ public final class PackMergeService {
                 ? configuredUrl
                 : (selfHostEnabled ? cfg.getString("output.self-host.public-url", "").trim() : "");
 
+        Set<String> excludedPlayers = cfg.getStringList("dispatch.excluded-players").stream()
+                .map(s -> s == null ? "" : s.trim().toLowerCase(Locale.ROOT))
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+
         String currentSha = this.lastReport != null ? this.lastReport.sha1Hex() : "";
         this.dispatchState = new PackDispatcher.DispatchState(
                 cfg.getBoolean("dispatch.send-on-join", false),
@@ -178,7 +185,8 @@ public final class PackMergeService {
                 cfg.getString("dispatch.kick-message", "<red>Resource pack is required to play on this server.</red>"),
                 cfg.getString("dispatch.prompt", "<gold>Downloading server resource pack...</gold>"),
                 cfg.getBoolean("dispatch.skip-bedrock", true),
-                Set.copyOf(cfg.getStringList("dispatch.excluded-versions"))
+                Set.copyOf(cfg.getStringList("dispatch.excluded-versions")),
+                excludedPlayers
         );
     }
 

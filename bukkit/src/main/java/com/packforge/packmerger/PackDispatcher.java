@@ -13,6 +13,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -40,8 +41,29 @@ public final class PackDispatcher implements Listener {
             String kickMessageMiniMessage,
             String promptMiniMessage,
             boolean skipBedrock,
-            Set<String> excludedVersions
+            Set<String> excludedVersions,
+            Set<String> excludedPlayers
     ) {
+        public DispatchState(
+                boolean sendOnJoin,
+                String publicUrl,
+                String sha1Hex,
+                long delayTicks,
+                boolean required,
+                boolean clearPreviousPacks,
+                boolean kickOnDecline,
+                String kickMessageMiniMessage,
+                String promptMiniMessage,
+                boolean skipBedrock,
+                Set<String> excludedVersions
+        ) {
+            this(
+                    sendOnJoin, publicUrl, sha1Hex, delayTicks, required,
+                    clearPreviousPacks, kickOnDecline, kickMessageMiniMessage,
+                    promptMiniMessage, skipBedrock, excludedVersions, Set.of()
+            );
+        }
+
         public byte[] sha1Bytes() {
             if (this.sha1Hex == null || this.sha1Hex.length() != 40) return null;
             byte[] out = new byte[20];
@@ -55,7 +77,7 @@ public final class PackDispatcher implements Listener {
             return new DispatchState(
                     this.sendOnJoin, this.publicUrl, newSha1, this.delayTicks, this.required,
                     this.clearPreviousPacks, this.kickOnDecline, this.kickMessageMiniMessage,
-                    this.promptMiniMessage, this.skipBedrock, this.excludedVersions
+                    this.promptMiniMessage, this.skipBedrock, this.excludedVersions, this.excludedPlayers
             );
         }
     }
@@ -70,6 +92,10 @@ public final class PackDispatcher implements Listener {
         DispatchState state = this.stateSupplier.get();
         if (state == null || !state.sendOnJoin() || state.publicUrl().isBlank()) return;
         Player player = event.getPlayer();
+        if (isExcludedPlayer(player, state.excludedPlayers())) {
+            this.plugin.getLogger().info("[Dispatch] Skipping pack for excluded player " + player.getName());
+            return;
+        }
         if (!shouldSendTo(player, state)) return;
 
         if (state.delayTicks() <= 0L) {
@@ -105,6 +131,7 @@ public final class PackDispatcher implements Listener {
 
     public boolean shouldSendTo(Player player, DispatchState state) {
         if (state.skipBedrock() && isBedrockPlayer(player)) return false;
+        if (isExcludedPlayer(player, state.excludedPlayers())) return false;
         if (!state.excludedVersions().isEmpty()) {
             Integer protocol = resolveViaProtocol(player);
             if (protocol != null && state.excludedVersions().contains(protocol.toString())) {
@@ -112,6 +139,12 @@ public final class PackDispatcher implements Listener {
             }
         }
         return true;
+    }
+
+    private boolean isExcludedPlayer(Player player, Set<String> excludedPlayers) {
+        if (excludedPlayers == null || excludedPlayers.isEmpty()) return false;
+        if (excludedPlayers.contains(player.getName().toLowerCase(Locale.ROOT))) return true;
+        return excludedPlayers.contains(player.getUniqueId().toString().toLowerCase(Locale.ROOT));
     }
 
     public boolean sendToPlayer(Player player, DispatchState state) {

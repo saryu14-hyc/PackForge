@@ -61,3 +61,4 @@ dispatch:
   prompt: "<gold>Downloading server resource pack...</gold>"
   skip-bedrock: true
   excluded-versions: []
+  excluded-players: []
